@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram ブランド診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#141414;--accent:#ff2d55;--accent2:#ff9500;--gold:#ffd60a;--white:#f5f5f7;--gray:#888;--border:#222;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--white);font-family:'Noto Sans JP',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4;}
+.container{max-width:640px;margin:0 auto;padding:0 20px 80px;position:relative;z-index:1;}
+.header{padding:40px 0 24px;text-align:center;}
+.header-eyebrow{font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+.header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,10vw,56px);letter-spacing:2px;line-height:1;background:linear-gradient(135deg,var(--white) 0%,var(--gray) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-sub{font-size:13px;color:var(--gray);margin-top:10px;font-weight:300;}
+.progress-wrap{margin:20px 0 32px;}
+.progress-info{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;}
+.progress-bar{height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.screen{display:none;animation:fadeUp 0.4s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.q-number{font-family:'Bebas Neue',sans-serif;font-size:72px;color:var(--border);line-height:1;margin-bottom:-8px;user-select:none;}
+.q-text{font-size:20px;font-weight:700;line-height:1.5;margin-bottom:8px;}
+.q-hint{font-size:12px;color:var(--gray);margin-bottom:28px;font-weight:300;}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:flex-start;gap:14px;-webkit-tap-highlight-color:transparent;}
+.choice:active{transform:scale(0.98);}
+.choice:hover{border-color:#444;background:#1a1a1a;}
+.choice.selected{border-color:var(--accent);background:rgba(255,45,85,0.08);}
+.choice.both.selected{border-color:var(--gold);background:rgba(255,214,10,0.07);}
+.choice-letter{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gray);min-width:24px;transition:color 0.2s;line-height:1.2;}
+.choice.selected .choice-letter{color:var(--accent);}
+.choice.both.selected .choice-letter{color:var(--gold);}
+.choice-label{font-size:15px;font-weight:700;margin-bottom:3px;}
+.choice-desc{font-size:12px;color:var(--gray);font-weight:300;line-height:1.5;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin:36px 0 16px;}
+.section-title:first-child{margin-top:0;}
+.section-explain{font-size:12px;color:var(--gray);line-height:1.7;margin:-8px 0 16px;font-weight:300;}
+.field-group{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+.field{padding:16px 18px;border-bottom:1px solid var(--border);}
+.field:last-child{border-bottom:none;}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:8px;}
+.field input,.field textarea{width:100%;background:transparent;border:none;outline:none;color:var(--white);font-family:'Noto Sans JP',sans-serif;font-size:15px;resize:none;line-height:1.6;}
+.field textarea{min-height:64px;}
+.field input::placeholder,.field textarea::placeholder{color:#444;}
+.checklist{display:flex;flex-direction:column;gap:10px;}
+.check-item{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+.check-item.checked{border-color:var(--accent);background:rgba(255,45,85,0.06);}
+.check-box{width:20px;height:20px;border:1.5px solid #444;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;font-size:12px;margin-top:1px;}
+.check-item.checked .check-box{background:var(--accent);border-color:var(--accent);}
+.check-label{font-size:14px;line-height:1.5;}
+.check-sub{font-size:11px;color:var(--gray);margin-top:3px;font-weight:300;line-height:1.4;}
+.reel-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;}
+.reel-num{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:var(--accent);margin-bottom:12px;}
+.reel-fields{display:flex;flex-direction:column;gap:10px;}
+.reel-field label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--gray);text-transform:uppercase;display:block;margin-bottom:4px;}
+.reel-field input{width:100%;background:#0a0a0a;border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--white);font-family:'Noto Sans JP',sans-serif;font-size:14px;outline:none;}
+.reel-field input:focus{border-color:#444;}
+.reel-field input::placeholder{color:#333;}
+.result-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;padding:28px 24px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden;}
+.result-badge::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 60%);}
+.result-type-label{font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:0.8;margin-bottom:8px;}
+.result-type{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;line-height:1;margin-bottom:10px;}
+.result-desc{font-size:13px;opacity:0.9;line-height:1.6;font-weight:300;}
+.result-detail{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+.result-detail-header{padding:14px 18px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase;}
+.result-detail-body{padding:14px 18px;font-size:14px;color:#ccc;line-height:1.7;font-weight:300;}
+.btn{width:100%;padding:18px;border:none;border-radius:12px;font-family:'Noto Sans JP',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:1px;-webkit-tap-highlight-color:transparent;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;margin-top:28px;}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--gray);margin-top:10px;}
+.btn-ghost:hover{border-color:#555;color:var(--white);}
+.btn-ai{background:linear-gradient(135deg,#5e5ce6,#bf5af2);color:white;margin-top:12px;}
+.btn-ai:disabled{opacity:0.4;cursor:not-allowed;}
+.schedule-grid{display:grid;grid-template-columns:60px 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+.sched-day{background:#1a1a1a;padding:12px 14px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--gray);display:flex;align-items:center;}
+.sched-input{background:var(--card);border:none;outline:none;padding:12px 14px;color:var(--white);font-family:'Noto Sans JP',sans-serif;font-size:13px;width:100%;}
+.sched-input::placeholder{color:#333;}
+.intro-icon{font-size:64px;text-align:center;margin:32px 0 16px;line-height:1;}
+.intro-body{font-size:14px;color:#aaa;line-height:1.8;text-align:center;margin-bottom:32px;font-weight:300;}
+.intro-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:32px;}
+.intro-step{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);min-width:24px;}
+.step-text{font-size:14px;font-weight:700;}
+.step-sub{font-size:11px;color:var(--gray);margin-top:2px;font-weight:300;}
+.divider{height:1px;background:var(--border);margin:28px 0;}
+.hint-box{background:rgba(255,150,0,0.07);border:1px solid rgba(255,150,0,0.2);border-radius:10px;padding:12px 14px;font-size:12px;color:#ccc;line-height:1.6;margin-top:10px;font-weight:300;}
+.hint-box strong{color:var(--accent2);}
+.ai-box{background:#1a1020;border:1px solid #5e5ce6;border-radius:12px;padding:18px;margin-top:12px;}
+.ai-box-label{font-size:10px;letter-spacing:3px;color:#bf5af2;text-transform:uppercase;margin-bottom:10px;font-weight:700;}
+.ai-box-text{font-size:14px;color:var(--white);line-height:1.8;white-space:pre-wrap;}
+.ai-box-text.loading{color:var(--gray);font-style:italic;font-size:13px;}
+.ai-use-btn{margin-top:12px;width:100%;padding:10px;background:rgba(94,92,230,0.2);border:1px solid #5e5ce6;border-radius:8px;color:#bf5af2;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+.ai-use-btn:hover{background:rgba(94,92,230,0.35);}
+
+/* COLOR PALETTE */
+.color-palette{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.color-option{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;}
+.color-option.selected{border-color:var(--gold);}
+.color-option-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.color-swatches{display:flex;gap:6px;}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.1);}
+.color-name{font-size:14px;font-weight:700;}
+.color-desc{font-size:12px;color:var(--gray);line-height:1.5;font-weight:300;}
+
+/* SUMMARY */
+.summary-section{margin-bottom:28px;}
+.summary-section-title{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.summary-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #1a1a1a;}
+.summary-row:last-child{border-bottom:none;}
+.summary-key{font-size:11px;color:var(--gray);font-weight:700;letter-spacing:1px;min-width:110px;flex-shrink:0;padding-top:1px;}
+.summary-val{font-size:13px;color:var(--white);line-height:1.6;font-weight:300;flex:1;}
+.summary-val.empty{color:#444;font-style:italic;}
+.summary-type-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;padding:8px 14px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:12px;}
+.check-summary{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.check-summary-row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px;}
+.check-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.check-dot.on{background:#30d158;}
+.check-dot.off{background:#333;}
+
+@media print{
+  body{background:#fff;color:#111;}
+  body::before{display:none;}
+  .btn,.btn-ghost,.btn-primary,.btn-ai,.ai-use-btn{display:none;}
+  .screen{display:block!important;}
+  .header h1{-webkit-text-fill-color:#111;background:none;color:#111;}
+  .field-group,.result-detail,.reel-card,.check-summary,.ai-box,.color-option{border-color:#ddd;background:#fafafa;}
+  .result-badge{background:#eee;color:#111;}
+  .result-type,.result-type-label,.result-desc{color:#111;}
+  #screen-intro,#screen-q,#screen-result,#screen-design,#screen-content,#screen-check{display:none!important;}
+  #screen-summary{display:block!important;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="header"><div class="header-eyebrow">Instagram</div><h1>BRAND<br>DESIGN</h1><div class="header-sub">ダンサー・アーティストのための</div></div>
+  <div class="intro-icon">🎭</div>
+  <div class="intro-body">選んでいくだけで、あなたのブランドタイプが診断されます。<br>そのままアカウント設計まで完成させましょう。</div>
+  <div class="intro-steps">
+    <div class="intro-step"><div class="step-num">01</div><div><div class="step-text">ブランド診断</div><div class="step-sub">A/B/どちらも・8問</div></div></div>
+    <div class="intro-step"><div class="step-num">02</div><div><div class="step-text">アカウント設計</div><div class="step-sub">プロフィール・ブランドカラー・統一感をAIが提案</div></div></div>
+    <div class="intro-step"><div class="step-num">03</div><div><div class="step-text">発信内容の設計</div><div class="step-sub">リール・投稿ネタ・スケジュール</div></div></div>
+    <div class="intro-step"><div class="step-num">04</div><div><div class="step-text">回答まとめ・PDF出力</div><div class="step-sub">全回答を一覧で確認・保存</div></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="goTo('screen-q')">診断スタート →</button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screen-q">
+  <div class="progress-wrap">
+    <div class="progress-info"><span>ブランド診断</span><span id="prog-text">1 / 8</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:12.5%"></div></div>
+  </div>
+  <div id="quiz-area"></div>
+  <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>次へ →</button>
+  <button class="btn btn-ghost" id="btn-back" onclick="prevQ()" style="display:none">← 戻る</button>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="screen-result">
+  <div class="header"><div class="header-eyebrow">Your Brand Type</div><h1>診断<br>結果</h1></div>
+  <div id="result-content"></div>
+  <button class="btn btn-primary" onclick="goTo('screen-design')">アカウント設計へ進む →</button>
+</div>
+
+<!-- DESIGN -->
+<div class="screen" id="screen-design">
+  <div class="header"><div class="header-eyebrow">Step 02</div><h1>ACCOUNT<br>DESIGN</h1></div>
+
+  <div class="section-title">基本情報</div>
+  <div class="field-group">
+    <div class="field"><label>名前・活動名</label><input id="d-name" type="text" placeholder="例：Yuki / YUKI.dance"></div>
+    <div class="field"><label>ジャンル・スタイル</label><input id="d-genre" type="text" placeholder="例：HipHop / Contemporary / イラスト"></div>
+    <div class="field"><label>活動拠点・所属</label><input id="d-base" type="text" placeholder="例：○○ダンススクール / フリーランス"></div>
+    <div class="field"><label>見てほしい人</label><input id="d-target" type="text" placeholder="例：同世代のダンス好き・出演者を探しているお客さん"></div>
+    <div class="field"><label>感じてほしいこと</label><input id="d-feeling" type="text" placeholder="例：憧れ・感動・楽しさ・驚き"></div>
+    <div class="field"><label>今目指していること</label><input id="d-goal" type="text" placeholder="例：本場NYを目指すHipHopダンサー"></div>
+  </div>
+
+  <div class="section-title">✨ プロフィール文（AI提案）</div>
+  <div class="section-explain">上の情報を入力してから「提案を生成」を押してください。3パターン提案されます。</div>
+  <button class="btn btn-ai" id="btn-gen-profile" onclick="generateProfile()">✨ プロフィール文を提案してもらう</button>
+  <div id="ai-profile-area" style="display:none">
+    <div class="ai-box"><div class="ai-box-label">AI提案プロフィール文</div><div class="ai-box-text" id="ai-profile-text"></div></div>
+    <button class="ai-use-btn" onclick="useAI('ai-profile-text','d-profile')">↓ このテキストをコピーして使う</button>
+  </div>
+  <div class="field-group" style="margin-top:12px;">
+    <div class="field"><label>プロフィール文（140字以内）</label><textarea id="d-profile" placeholder="AIの提案を参考に、自分の言葉で仕上げましょう"></textarea></div>
+  </div>
+
+  <div class="section-title">🎨 ブランドカラー（AI提案）</div>
+  <div class="section-explain">診断結果・ジャンル・目指す姿をもとに、あなたに合うカラーパレットを提案します。</div>
+  <button class="btn btn-ai" id="btn-gen-color" onclick="generateColor()">🎨 ブランドカラーを提案してもらう</button>
+  <div id="ai-color-area" style="display:none">
+    <div class="ai-box"><div class="ai-box-label">AIカラー提案</div><div class="ai-box-text" id="ai-color-text" style="font-size:13px;"></div></div>
+  </div>
+
+  <div class="section-title">📌 ハイライト設計</div>
+  <div class="section-explain">初めて来た人が「何者か」すぐわかるよう設計。3〜4個が目安。</div>
+  <div class="field-group">
+    <div class="field"><label>ハイライト①</label><input id="h1" type="text" placeholder="例：自己紹介"></div>
+    <div class="field"><label>ハイライト②</label><input id="h2" type="text" placeholder="例：パフォーマンス動画まとめ"></div>
+    <div class="field"><label>ハイライト③</label><input id="h3" type="text" placeholder="例：出演・発表歴"></div>
+    <div class="field"><label>ハイライト④（任意）</label><input id="h4" type="text" placeholder="例：練習の裏側"></div>
+  </div>
+
+  <div class="section-title">🔗 統一感のルール</div>
+  <div class="section-explain">統一感とは「このアカウントらしい」と感じさせること。<br>見た目だけでなく、<strong style="color:var(--white)">「何を発信するか」「どんな言葉を使うか」</strong>も揃えることで、フォロワーにブランドが刷り込まれます。</div>
+
+  <div style="font-size:11px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin:16px 0 10px;font-weight:700;">👁 見た目の統一（ビジュアル）</div>
+  <div class="checklist" id="unity-visual">
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">フィルター・色味を統一する</div><div class="check-sub">例：全投稿に同じLightroomプリセットをかける</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">動画に必ず自分の名前・ロゴを入れる</div><div class="check-sub">例：右下に「@名前」を毎回表示</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">テキスト・フォントを統一する</div><div class="check-sub">例：タイトルは常に太字・白・同じフォント</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">撮影場所・背景を統一する</div><div class="check-sub">例：練習動画は必ず同じスタジオで撮影</div></div>
+    </div>
+  </div>
+
+  <div style="font-size:11px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin:20px 0 10px;font-weight:700;">📝 内容・言葉の統一（コンテンツ）</div>
+  <div class="checklist" id="unity-content">
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">キャプションの書き出しを統一する</div><div class="check-sub">例：毎回「🔥」から始める / 必ず問いかけで終わる</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">発信するテーマ・ジャンルを絞る</div><div class="check-sub">例：「練習記録・出演情報・好きな曲」の3つだけ</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">使う言葉・キャラクターを統一する</div><div class="check-sub">例：常にタメ口で熱量高め / 丁寧語でプロっぽく</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">BGM・音楽のジャンルを統一する</div><div class="check-sub">例：リールは必ず自分のジャンルの曲を使う</div></div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box">✓</div>
+      <div><div class="check-label">投稿の目的を毎回意識する</div><div class="check-sub">例：「この投稿はリールで新規獲得」「この投稿は既存ファン向け」</div></div>
+    </div>
+  </div>
+  <div class="field-group" style="margin-top:12px;">
+    <div class="field"><label>自分で決めたルール</label><input id="d-unity-custom" type="text" placeholder="例：必ず実際に踊っている動画を入れる"></div>
+  </div>
+
+  <div class="section-title">✨ 一言ブランド宣言（AI提案）</div>
+  <div class="section-explain">あなたのアカウントを一言で表す言葉。プロフィールや自己紹介に使えます。</div>
+  <button class="btn btn-ai" id="btn-gen-brand" onclick="generateBrand()">✨ ブランド宣言を提案してもらう</button>
+  <div id="ai-brand-area" style="display:none">
+    <div class="ai-box"><div class="ai-box-label">AIブランド宣言提案</div><div class="ai-box-text" id="ai-brand-text"></div></div>
+    <button class="ai-use-btn" onclick="useAI('ai-brand-text','d-declaration')">↓ このテキストをコピーして使う</button>
+  </div>
+  <div class="field-group" style="margin-top:12px;">
+    <div class="field"><label>一言ブランド宣言</label><input id="d-declaration" type="text" placeholder="例：泥臭く成長するHipHopダンサーの記録"></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="goTo('screen-content')">発信設計へ進む →</button>
+  <button class="btn btn-ghost" onclick="goTo('screen-result')">← 戻る</button>
+</div>
+
+<!-- CONTENT -->
+<div class="screen" id="screen-content">
+  <div class="header"><div class="header-eyebrow">Step 03</div><h1>CONTENT<br>DESIGN</h1></div>
+
+  <div class="section-title">今の実績・経験</div>
+  <div class="field-group">
+    <div class="field"><label>実績・経験（あるもの全部）</label><textarea id="c-record" placeholder="例：○○スクール3年 / 発表会出演5回 / コンテスト△位&#10;まだない場合は「なし」でOK"></textarea></div>
+  </div>
+
+  <div class="section-title">「今できる」発信ネタ</div>
+  <div class="hint-box" style="margin-bottom:12px;"><strong>💡 実績がなくてもできる：</strong>練習の過程・失敗・成長記録・好きな曲紹介・舞台のレポ</div>
+  <div class="checklist" id="content-checklist">
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">練習の過程・成長記録</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">好きな振付・楽曲の紹介</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">憧れアーティストへのリスペクト投稿</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">舞台・ライブの観客目線レポ</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">失敗・壁にぶつかっているリアル</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">舞台裏・準備の様子</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">🎬 リール設計（3本）</div>
+  <div class="hint-box" style="margin-bottom:16px;"><strong>💡 最初の3秒が全て。</strong>止まらなければ見てもらえない。一番かっこいい瞬間・失敗・強烈な一言で始めよう。</div>
+
+  <div class="reel-card">
+    <div class="reel-num">REEL 01</div>
+    <div class="reel-fields">
+      <div class="reel-field"><label>最初の3秒で見せるもの</label><input id="r1-hook" type="text" placeholder="例：一番かっこいい技・決めポーズ"></div>
+      <div class="reel-field"><label>内容・テーマ</label><input id="r1-theme" type="text" placeholder="例：1ヶ月で変わった before/after"></div>
+      <div class="reel-field"><label>見た人に感じてほしいこと</label><input id="r1-feel" type="text" placeholder="例：憧れ・驚き"></div>
+    </div>
+  </div>
+  <div class="reel-card">
+    <div class="reel-num">REEL 02</div>
+    <div class="reel-fields">
+      <div class="reel-field"><label>最初の3秒で見せるもの</label><input id="r2-hook" type="text" placeholder="例：失敗シーン・NG集"></div>
+      <div class="reel-field"><label>内容・テーマ</label><input id="r2-theme" type="text" placeholder="例：練習の裏側・苦労話"></div>
+      <div class="reel-field"><label>見た人に感じてほしいこと</label><input id="r2-feel" type="text" placeholder="例：共感・応援したくなる"></div>
+    </div>
+  </div>
+  <div class="reel-card">
+    <div class="reel-num">REEL 03</div>
+    <div class="reel-fields">
+      <div class="reel-field"><label>最初の3秒で見せるもの</label><input id="r3-hook" type="text" placeholder="例：強烈な一言テロップ"></div>
+      <div class="reel-field"><label>内容・テーマ</label><input id="r3-theme" type="text" placeholder="例：自分のジャンルの魅力紹介"></div>
+      <div class="reel-field"><label>見た人に感じてほしいこと</label><input id="r3-feel" type="text" placeholder="例：楽しさ・このジャンル好きかも"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">📸 投稿ネタ5つ</div>
+  <div class="field-group">
+    <div class="field"><label>ネタ①</label><input id="p1" type="text" placeholder="例：コンテスト出場レポ"></div>
+    <div class="field"><label>ネタ②</label><input id="p2" type="text" placeholder="例：好きな振付チャレンジ"></div>
+    <div class="field"><label>ネタ③</label><input id="p3" type="text" placeholder="例：1ヶ月成長記録"></div>
+    <div class="field"><label>ネタ④</label><input id="p4" type="text" placeholder="例：憧れのアーティスト紹介"></div>
+    <div class="field"><label>ネタ⑤</label><input id="p5" type="text" placeholder="例：舞台の裏側写真まとめ"></div>
+  </div>
+
+  <div class="section-title">📅 1週間のスケジュール</div>
+  <div class="hint-box" style="margin-bottom:12px;"><strong>💡</strong> 無理なく続けられる数で。週2でも続ければ強い。</div>
+  <div class="schedule-grid">
+    <div class="sched-day">月</div><input class="sched-input" id="s-mon" type="text" placeholder="例：リール投稿">
+    <div class="sched-day">火</div><input class="sched-input" id="s-tue" type="text" placeholder="例：ストーリーズのみ">
+    <div class="sched-day">水</div><input class="sched-input" id="s-wed" type="text" placeholder="例：投稿（練習動画）">
+    <div class="sched-day">木</div><input class="sched-input" id="s-thu" type="text" placeholder="例：ストーリーズのみ">
+    <div class="sched-day">金</div><input class="sched-input" id="s-fri" type="text" placeholder="例：リール投稿">
+    <div class="sched-day">土</div><input class="sched-input" id="s-sat" type="text" placeholder="例：練習・撮影日">
+    <div class="sched-day">日</div><input class="sched-input" id="s-sun" type="text" placeholder="例：編集・翌週準備">
+  </div>
+  <div class="field-group">
+    <div class="field"><label>週の投稿数まとめ</label><input id="c-pace" type="text" placeholder="例：リール週2本・投稿週1本・ストーリーズ毎日"></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="goTo('screen-check')">最終チェックへ →</button>
+  <button class="btn btn-ghost" onclick="goTo('screen-content')" style="display:none"></button>
+  <button class="btn btn-ghost" onclick="goTo('screen-design')">← 戻る</button>
+</div>
+
+<!-- CHECK -->
+<div class="screen" id="screen-check">
+  <div class="header"><div class="header-eyebrow">Final</div><h1>SELF<br>CHECK</h1></div>
+  <div class="hint-box" style="margin-bottom:20px;">全部埋まっていなくてもOK。正直に確認しましょう。</div>
+  <div class="checklist" id="final-checklist">
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">見た人が10秒で「何者か」わかるプロフィールになっている</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">ビジョン・目指す姿がプロフィール文に入っている</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">リールで新規の人を呼び込む設計がある</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">投稿に「今できる発信」が含まれている</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">ストーリーズで交流の仕組みがある</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">ハイライトが初見の人への案内板になっている</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">見た目・内容両方の統一感ルールが決まっている</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box">✓</div><div class="check-label">「一言ブランド宣言」が書けた</div></div>
+  </div>
+  <div id="check-result" style="margin-top:20px;"></div>
+  <button class="btn btn-primary" style="margin-top:28px;" onclick="goToSummary()">📋 回答まとめを見る →</button>
+  <button class="btn btn-ghost" onclick="goTo('screen-content')">← 戻る</button>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="screen-summary">
+  <div class="header"><div class="header-eyebrow">Complete</div><h1>回答<br>まとめ</h1></div>
+  <div id="summary-content"></div>
+  <button class="btn btn-primary" onclick="printSummary()" style="background:linear-gradient(135deg,#1c1c1e,#3a3a3c);border:1px solid #555;">🖨 PDFで保存する</button>
+  <button class="btn btn-ghost" onclick="goTo('screen-check')">← 戻る</button>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const questions=[
+  {q:"パフォーマンスで一番大事にしていることは？",hint:"直感で選んでください",a:{letter:"A",label:"技術・精度",desc:"完成度の高さ・クリーンさ・難易度"},b:{letter:"B",label:"感情・表現",desc:"伝えたい感情・雰囲気・ストーリー"}},
+  {q:"インスタで見せたい自分は？",hint:"",a:{letter:"A",label:"かっこいい・完成された姿",desc:"ステージ・決め瞬間・クオリティ高い動画"},b:{letter:"B",label:"リアルな過程・成長する姿",desc:"練習・失敗・日常・舞台裏"}},
+  {q:"フォロワーとの関係性、どちらが近い？",hint:"",a:{letter:"A",label:"ファン・観客として見てほしい",desc:"憧れられる存在・プロとして認知される"},b:{letter:"B",label:"仲間・友達として繋がりたい",desc:"一緒に成長する・距離が近い"}},
+  {q:"インスタを続ける一番の理由は？",hint:"",a:{letter:"A",label:"仕事・チャンスを引き寄せたい",desc:"出演依頼・スカウト・認知"},b:{letter:"B",label:"成長の記録を残したい",desc:"自分の変化・軌跡を可視化する"}},
+  {q:"投稿するとき、何を一番重視する？",hint:"",a:{letter:"A",label:"クオリティ・編集のこだわり",desc:"映像美・構図・完成度"},b:{letter:"B",label:"リズム・頻度・続けること",desc:"週何回・ネタ切れしない・習慣化"}},
+  {q:"自分のスタイルを一言で表すなら？",hint:"",a:{letter:"A",label:"唯一無二・独自の世界観",desc:"誰にも似ていない・自分だけの色"},b:{letter:"B",label:"王道・誠実・本物志向",desc:"基礎を大事に・地に足がついている"}},
+  {q:"ストーリーズで投稿しやすいのは？",hint:"",a:{letter:"A",label:"完成した動画・写真のシェア",desc:"見映えするもの・作り込んだもの"},b:{letter:"B",label:"今日の出来事・ひとこと",desc:"日常・リアルタイム・気軽な投稿"}},
+  {q:"5年後、どんな活動をしていたい？",hint:"",a:{letter:"A",label:"メジャー・大きなステージ",desc:"全国・海外・プロとして活動"},b:{letter:"B",label:"地元・コミュニティで輝く",desc:"身近な場所で愛される・自分のペースで"}}
+];
+
+const brandTypes={
+  SHOWMAKER:{name:"SHOW MAKER",emoji:"🔥",desc:"完成度と見栄えで魅せるタイプ。ステージの瞬間・技術の高さで人を惹きつける。クオリティ重視の投稿が武器。",reel:"決めポーズ・技の瞬間・完成したダンス動画",post:"出演歴・受賞歴・プロフォト",story:"ステージ前後の様子・衣装・セットリスト",unity:"モノクロ or 統一カラーで世界観を作る"},
+  STORYTELLER:{name:"STORY TELLER",emoji:"🎭",desc:"感情と過程で共感を生むタイプ。うまくいかない日も、成長も全部コンテンツ。ファンが自然とつく。",reel:"失敗→成功のBefore/After・練習の裏側",post:"成長記録・コンテスト奮闘記・感謝投稿",story:"日常・今日の練習・気持ちの吐露",unity:"温かみのある色味・手書き感のあるテキスト"},
+  CREATOR:{name:"CREATOR",emoji:"⚡",desc:"独自の世界観とクリエイティビティで差別化するタイプ。他の誰とも違う表現が強みになる。",reel:"コンセプト動画・独自の切り口・実験的な表現",post:"作品としての投稿・コラボ・テーマシリーズ",story:"制作過程・インスピレーション・アート的な投稿",unity:"フィルター・フォント・BGMを徹底統一"},
+  GROWER:{name:"GROWER",emoji:"🌱",desc:"継続と誠実さでじっくりファンを育てるタイプ。地道な積み上げが信頼になる。長期戦で強い。",reel:"週次成長報告・チャレンジ系・一緒に挑戦",post:"練習ログ・習慣記録・目標宣言",story:"毎日の一言・質問Box・フォロワーとの交流",unity:"シンプルで見やすい・継続してわかる統一感"},
+  HYBRID:{name:"HYBRID",emoji:"✨",desc:"複数の要素を持つバランス型。状況に合わせて使い分けられる柔軟さが強み。",reel:"完成した動画と裏側を交互に",post:"実績投稿と成長記録をバランスよく",story:"作り込みと日常リアルを使い分ける",unity:"ベースカラーを1色決めて、あとは自由に"}
+};
+
+let answers=[],currentQ=0,brandType="";
+
+function renderQ(){
+  const q=questions[currentQ];
+  const prog=((currentQ+1)/questions.length*100).toFixed(0);
+  document.getElementById('prog-fill').style.width=prog+'%';
+  document.getElementById('prog-text').textContent=`${currentQ+1} / ${questions.length}`;
+  const sel=answers[currentQ];
+  const qNum=String(currentQ+1).padStart(2,'0');
+  document.getElementById('quiz-area').innerHTML=`
+    <div class="q-number">${qNum}</div>
+    <div class="q-text">${q.q}</div>
+    ${q.hint?`<div class="q-hint">${q.hint}</div>`:'<div style="height:12px"></div>'}
+    <div class="choices">
+      <div class="choice ${sel==='a'?'selected':''}" onclick="selectAnswer('a')">
+        <div class="choice-letter">${q.a.letter}</div>
+        <div class="choice-content"><div class="choice-label">${q.a.label}</div><div class="choice-desc">${q.a.desc}</div></div>
+      </div>
+      <div class="choice ${sel==='b'?'selected':''}" onclick="selectAnswer('b')">
+        <div class="choice-letter">${q.b.letter}</div>
+        <div class="choice-content"><div class="choice-label">${q.b.label}</div><div class="choice-desc">${q.b.desc}</div></div>
+      </div>
+      <div class="choice both ${sel==='both'?'selected':''}" onclick="selectAnswer('both')">
+        <div class="choice-letter">✦</div>
+        <div class="choice-content"><div class="choice-label">どちらも当てはまる</div><div class="choice-desc">両方の要素を持っている・どちらとも言えない</div></div>
+      </div>
+    </div>`;
+  document.getElementById('btn-next').disabled=!sel;
+  document.getElementById('btn-back').style.display=currentQ===0?'none':'block';
+}
+
+function selectAnswer(v){
+  answers[currentQ]=v;
+  document.querySelectorAll('.choice').forEach((el,i)=>{
+    el.classList.remove('selected');
+    if(i===0&&v==='a')el.classList.add('selected');
+    if(i===1&&v==='b')el.classList.add('selected');
+    if(i===2&&v==='both')el.classList.add('selected');
+  });
+  document.getElementById('btn-next').disabled=false;
+}
+
+function nextQ(){if(currentQ<questions.length-1){currentQ++;renderQ();}else{calcResult();}}
+function prevQ(){if(currentQ>0){currentQ--;renderQ();}}
+
+function calcResult(){
+  const aCount=answers.filter(a=>a==='a').length;
+  const bCount=answers.filter(a=>a==='b').length;
+  const bothCount=answers.filter(a=>a==='both').length;
+  if(bothCount>=4){brandType="HYBRID";}
+  else if(answers[5]==='a'&&answers[0]==='b'){brandType="CREATOR";}
+  else if(answers[1]==='a'&&answers[3]!=='b'){brandType="SHOWMAKER";}
+  else if(answers[3]==='b'||bCount>=5){brandType="GROWER";}
+  else{brandType="STORYTELLER";}
+  const t=brandTypes[brandType];
+  document.getElementById('result-content').innerHTML=`
+    <div class="result-badge">
+      <div class="result-type-label">Your Brand Type</div>
+      <div class="result-type">${t.emoji} ${t.name}</div>
+      <div class="result-desc">${t.desc}</div>
+    </div>
+    <div class="result-detail"><div class="result-detail-header">おすすめのリール</div><div class="result-detail-body">${t.reel}</div></div>
+    <div class="result-detail"><div class="result-detail-header">おすすめの投稿</div><div class="result-detail-body">${t.post}</div></div>
+    <div class="result-detail"><div class="result-detail-header">ストーリーズのネタ</div><div class="result-detail-body">${t.story}</div></div>
+    <div class="result-detail"><div class="result-detail-header">統一感のポイント</div><div class="result-detail-body">${t.unity}</div></div>`;
+  goTo('screen-result');
+}
+
+async function callAI(prompt,textElId,btnId,loadingMsg){
+  const btn=document.getElementById(btnId);
+  const textEl=document.getElementById(textElId);
+  btn.disabled=true;
+  btn.textContent='生成中...';
+  textEl.className='ai-box-text loading';
+  textEl.textContent=loadingMsg;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    if(data.content&&data.content[0]){
+      textEl.className='ai-box-text';
+      textEl.textContent=data.content.map(c=>c.text||'').join('');
+    }else{
+      throw new Error('no content');
+    }
+  }catch(e){
+    textEl.className='ai-box-text loading';
+    textEl.textContent='生成に失敗しました。もう一度お試しください。';
+  }
+  btn.disabled=false;
+  btn.textContent='✨ もう一度生成する';
+}
+
+function generateProfile(){
+  const area=document.getElementById('ai-profile-area');
+  area.style.display='block';
+  const name=document.getElementById('d-name').value;
+  const genre=document.getElementById('d-genre').value;
+  const target=document.getElementById('d-target').value;
+  const feeling=document.getElementById('d-feeling').value;
+  const goal=document.getElementById('d-goal').value;
+  const t=brandTypes[brandType];
+  const prompt=`Instagramブランディングの専門家として、ダンサー・アーティスト志望の専門学生のInstagramプロフィール文を3パターン提案してください。
+
+【入力情報】
+名前・活動名：${name||'未入力'}
+ジャンル：${genre||'未入力'}
+見てほしい人：${target||'未入力'}
+感じてほしいこと：${feeling||'未入力'}
+目指していること：${goal||'未入力'}
+ブランドタイプ：${t?t.name+' — '+t.desc:''}
+
+【条件】
+・各パターン140字以内
+・絵文字1〜2個使用
+・「何者か」が10秒でわかる内容
+・専門学生らしいリアルな言葉
+
+【出力形式（このフォーマットだけ出力、余計な説明不要）】
+パターン①（かっこいい系）
+〜プロフィール文〜
+
+パターン②（親しみやすい系）
+〜プロフィール文〜
+
+パターン③（熱量系）
+〜プロフィール文〜`;
+  callAI(prompt,'ai-profile-text','btn-gen-profile','プロフィール文を考えています...');
+}
+
+function generateColor(){
+  const area=document.getElementById('ai-color-area');
+  area.style.display='block';
+  const genre=document.getElementById('d-genre').value;
+  const feeling=document.getElementById('d-feeling').value;
+  const goal=document.getElementById('d-goal').value;
+  const t=brandTypes[brandType];
+  const prompt=`Instagramブランディングの専門家として、以下のアーティストに合うブランドカラーパレットを3案提案してください。
+
+【情報】
+ジャンル：${genre||'未入力'}
+感じてほしいこと：${feeling||'未入力'}
+目指していること：${goal||'未入力'}
+ブランドタイプ：${t?t.name:''}
+
+【出力形式（このフォーマットのみ出力）】
+カラーパレット①「〜パレット名〜」
+メインカラー：#XXXXXX（色名）
+サブカラー：#XXXXXX（色名）
+アクセント：#XXXXXX（色名）
+→ このパレットが合う理由：〜一言〜
+→ 使い方：〜具体例〜
+
+カラーパレット②「〜パレット名〜」
+…（同様）
+
+カラーパレット③「〜パレット名〜」
+…（同様）`;
+  callAI(prompt,'ai-color-text','btn-gen-color','あなたに合うカラーを考えています...');
+}
+
+function generateBrand(){
+  const area=document.getElementById('ai-brand-area');
+  area.style.display='block';
+  const name=document.getElementById('d-name').value;
+  const genre=document.getElementById('d-genre').value;
+  const goal=document.getElementById('d-goal').value;
+  const feeling=document.getElementById('d-feeling').value;
+  const t=brandTypes[brandType];
+  const prompt=`Instagramブランディングの専門家として、このアーティストの「一言ブランド宣言」を5パターン提案してください。
+アカウントの軸となる言葉で、プロフィールや自己紹介で使えるものです。
+
+【情報】
+名前：${name||'未入力'}
+ジャンル：${genre||'未入力'}
+目指していること：${goal||'未入力'}
+感じてほしいこと：${feeling||'未入力'}
+ブランドタイプ：${t?t.name:''}
+
+【条件】
+・20字以内
+・「〔形容詞〕＋〔ジャンル〕＋の〔記録/旅/挑戦/物語〕」の型を参考に
+・かっこいい・詩的・力強い言葉で
+
+【出力形式（5行だけ出力、番号付き）】
+① 〜
+② 〜
+③ 〜
+④ 〜
+⑤ 〜`;
+  callAI(prompt,'ai-brand-text','btn-gen-brand','ブランド宣言を考えています...');
+}
+
+function useAI(srcId,destId){
+  const txt=document.getElementById(srcId).textContent;
+  document.getElementById(destId).value=txt;
+}
+
+function toggleCheck(el){el.classList.toggle('checked');updateCheckResult();}
+
+function updateCheckResult(){
+  const items=document.querySelectorAll('#final-checklist .check-item');
+  const checked=[...items].filter(el=>el.classList.contains('checked')).length;
+  const total=items.length,pct=Math.round(checked/total*100);
+  let msg='';
+  if(pct===100)msg=`<div class="result-badge" style="background:linear-gradient(135deg,#30d158,#34c759)"><div class="result-type" style="font-size:28px">🎉 完璧！</div><div class="result-desc">全項目クリア。あとは実行するだけです！</div></div>`;
+  else if(pct>=75)msg=`<div class="result-badge" style="background:linear-gradient(135deg,#0a84ff,#30d158)"><div class="result-type" style="font-size:28px">💪 あと少し！</div><div class="result-desc">残り${total-checked}項目。今日中に埋めましょう。</div></div>`;
+  else if(pct>=50)msg=`<div class="result-badge" style="background:linear-gradient(135deg,var(--accent2),#ffd60a)"><div class="result-type" style="font-size:28px">📝 半分完成</div><div class="result-desc">土台はできています。残り${total-checked}項目を。</div></div>`;
+  else msg=`<div class="result-badge"><div class="result-type" style="font-size:28px">🌱 スタート地点</div><div class="result-desc">まず1つずつ埋めていきましょう。</div></div>`;
+  document.getElementById('check-result').innerHTML=msg;
+}
+
+function g(id){return(document.getElementById(id)?.value||'').trim();}
+function getChecked(id){return[...document.querySelectorAll(`#${id} .check-item.checked`)].map(el=>el.querySelector('.check-label').textContent);}
+
+function row(key,val){return`<div class="summary-row"><div class="summary-key">${key}</div><div class="summary-val ${!val?'empty':''}">${val||'未入力'}</div></div>`;}
+
+function goToSummary(){
+  updateCheckResult();
+  const t=brandTypes[brandType];
+  const qLabels=['パフォーマンスで大事にすること','インスタで見せたい自分','フォロワーとの関係性','インスタを続ける理由','投稿で重視すること','自分のスタイル','ストーリーズで投稿しやすいもの','5年後の活動'];
+  const ansLabel=(ans,i)=>ans==='both'?'どちらも当てはまる':ans==='a'?questions[i].a.label:ans==='b'?questions[i].b.label:'未回答';
+  const finalChecked=[...document.querySelectorAll('#final-checklist .check-item')].map(el=>({label:el.querySelector('.check-label').textContent,on:el.classList.contains('checked')}));
+  const uvChecked=getChecked('unity-visual');
+  const ucChecked=getChecked('unity-content');
+  const ccChecked=getChecked('content-checklist');
+
+  document.getElementById('summary-content').innerHTML=`
+    <div class="summary-section">
+      <div class="summary-section-title">ブランドタイプ</div>
+      <div class="summary-type-badge">${t.emoji} ${t.name}</div>
+      <div style="font-size:13px;color:#aaa;line-height:1.6;font-weight:300;margin-bottom:12px;">${t.desc}</div>
+    </div>
+    <div class="summary-section">
+      <div class="summary-section-title">診断の回答</div>
+      ${answers.map((ans,i)=>row(qLabels[i],ansLabel(ans,i))).join('')}
+    </div>
+    <div class="summary-section">
+      <div class="summary-section-title">アカウント設計</div>
+      ${row('名前・活動名',g('d-name'))}
+      ${row('ジャンル',g('d-genre'))}
+      ${row('活動拠点',g('d-base'))}
+      ${row('見てほしい人',g('d-target'))}
+      ${row('感じてほしいこと',g('d-feeling'))}
+      ${row('目指していること',g('d-goal'))}
+      ${row('プロフィール文',g('d-profile'))}
+      ${row('ハイライト①',g('h1'))}${row('ハイライト②',g('h2'))}${row('ハイライト③',g('h3'))}${row('ハイライト④',g('h4'))}
+      ${row('ビジュアル統一',uvChecked.join('、')||'')}
+      ${row('内容統一',ucChecked.join('、')||'')}
+      ${row('統一感メモ',g('d-unity-custom'))}
+      ${row('ブランド宣言',g('d-declaration'))}
+    </div>
+    <div class="summary-section">
+      <div class="summary-section-title">発信設計</div>
+      ${row('実績・経験',g('c-record'))}
+      ${row('今できる発信',ccChecked.join('、')||'')}
+      ${row('リール①フック',g('r1-hook'))}${row('リール①テーマ',g('r1-theme'))}${row('リール①感情',g('r1-feel'))}
+      ${row('リール②フック',g('r2-hook'))}${row('リール②テーマ',g('r2-theme'))}${row('リール②感情',g('r2-feel'))}
+      ${row('リール③フック',g('r3-hook'))}${row('リール③テーマ',g('r3-theme'))}${row('リール③感情',g('r3-feel'))}
+      ${row('投稿ネタ①',g('p1'))}${row('投稿ネタ②',g('p2'))}${row('投稿ネタ③',g('p3'))}${row('投稿ネタ④',g('p4'))}${row('投稿ネタ⑤',g('p5'))}
+      ${row('月',g('s-mon'))}${row('火',g('s-tue'))}${row('水',g('s-wed'))}${row('木',g('s-thu'))}${row('金',g('s-fri'))}${row('土',g('s-sat'))}${row('日',g('s-sun'))}
+      ${row('週の投稿ペース',g('c-pace'))}
+    </div>
+    <div class="summary-section">
+      <div class="summary-section-title">セルフチェック</div>
+      <div class="check-summary">
+        ${finalChecked.map(c=>`<div class="check-summary-row"><div class="check-dot ${c.on?'on':'off'}"></div><div style="color:${c.on?'var(--white)':'#555'}">${c.label}</div></div>`).join('')}
+      </div>
+    </div>`;
+  goTo('screen-summary');
+}
+
+function printSummary(){
+  window.print();
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderQ();
+</script>
+</body>
+</html>
